@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>▲ ランタンBBS - 灯かりの集い ▲</title>
+<style>
+  /* === Reset & Base === */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "MS PGothic", "MS Gothic", "Hiragino Kaku Gothic ProN", "Osaka", monospace;
+    background: #f0e6d3;
+    color: #3a2a1a;
+    min-height: 100vh;
+  }
+
+  /* === Header === */
+  .bbs-header {
+    background: linear-gradient(180deg, #8b4513 0%, #654321 100%);
+    color: #ffd700;
+    text-align: center;
+    padding: 8px 12px;
+    border-bottom: 3px solid #daa520;
+  }
+  .bbs-header h1 {
+    font-size: 20px;
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+    margin-bottom: 4px;
+  }
+  .bbs-header .subtitle {
+    font-size: 11px;
+    color: #f5deb3;
+  }
+  .bbs-header .lantern-icon {
+    display: inline-block;
+    font-size: 22px;
+  }
+
+  /* === Navigation Bar === */
+  .nav-bar {
+    background: #d2b48c;
+    border-bottom: 2px solid #8b4513;
+    padding: 6px 12px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .nav-bar a {
+    color: #3a2a1a;
+    text-decoration: none;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .nav-bar a:hover {
+    background: #c4a56e;
+  }
+  .nav-bar .sep {
+    color: #8b4513;
+    font-weight: bold;
+  }
+  .nav-bar .breadcrumb {
+    font-weight: bold;
+    color: #654321;
+  }
+
+  /* === Main Layout === */
+  .main-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  /* === Board List === */
+  .board-list {
+    display: grid;
+    gap: 1px;
+    background: #8b4513;
+    border: 2px solid #8b4513;
+  }
+  .board-row {
+    background: #faf0dc;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .board-row:hover {
+    background: #fff8e7;
+  }
+  .board-icon {
+    font-size: 24px;
+    width: 36px;
+    text-align: center;
+  }
+  .board-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .board-name {
+    font-size: 15px;
+    font-weight: bold;
+    color: #654321;
+  }
+  .board-desc {
+    font-size: 11px;
+    color: #8b7355;
+    margin-top: 2px;
+  }
+  .board-stats {
+    font-size: 10px;
+    color: #a08060;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* === Status Bar === */
+  .status-bar {
+    background: #e8dcc8;
+    border: 1px solid #c4a56e;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: #654321;
+    margin: 8px 0;
+    text-align: center;
+  }
+
+  /* === Thread List === */
+  .thread-list-header {
+    background: #654321;
+    color: #ffd700;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 8px;
+  }
+  .thread-list {
+    display: grid;
+    gap: 1px;
+    background: #8b4513;
+    border: 2px solid #8b4513;
+  }
+  .thread-row {
+    background: #faf0dc;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .thread-row:hover {
+    background: #fff8e7;
+  }
+  .thread-num {
+    font-size: 13px;
+    font-weight: bold;
+    color: #8b4513;
+    min-width: 40px;
+  }
+  .thread-title {
+    flex: 1;
+    font-size: 14px;
+    color: #3a2a1a;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .thread-meta {
+    font-size: 10px;
+    color: #a08060;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .thread-hot {
+    color: #cc3300;
+    font-weight: bold;
+  }
+
+  /* === Thread View (Posts) === */
+  .thread-header {
+    background: #654321;
+    color: #ffd700;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .thread-header .thread-id {
+    font-size: 11px;
+    color: #daa520;
+    font-weight: normal;
+  }
+  .posts-container {
+    display: grid;
+    gap: 1px;
+    background: #8b4513;
+    border: 2px solid #8b4513;
+  }
+  .post {
+    background: #faf0dc;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .post .post-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .post .post-num {
+    font-weight: bold;
+    color: #8b4513;
+    font-size: 12px;
+  }
+  .post .post-name {
+    font-weight: bold;
+    color: #006600;
+    font-size: 13px;
+  }
+  .post .post-date {
+    font-size: 10px;
+    color: #a08060;
+  }
+  .post .post-id {
+    font-size: 9px;
+    color: #ccc;
+  }
+  .post .post-body {
+    color: #3a2a1a;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .post .post-body .quote {
+    color: #cc3300;
+  }
+  .post .post-body a {
+    color: #0066cc;
+  }
+  .post-admin {
+    background: #fff0e0;
+  }
+  .post-highlight {
+    background: #fffde0;
+  }
+
+  /* === Post Form === */
+  .post-form {
+    margin-top: 8px;
+    background: #f5ecd7;
+    border: 2px solid #8b4513;
+    padding: 12px 14px;
+  }
+  .post-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #654321;
+    margin-bottom: 4px;
+  }
+  .post-form input[type="text"],
+  .post-form textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #8b4513;
+    background: #fffef7;
+    font-family: inherit;
+    font-size: 13px;
+    color: #3a2a1a;
+    margin-bottom: 8px;
+  }
+  .post-form textarea {
+    height: 100px;
+    resize: vertical;
+  }
+  .post-form .form-row {
+    display: flex;
+    gap: 8px;
+  }
+  .post-form .form-row .form-field {
+    flex: 1;
+  }
+  .post-form button {
+    background: #8b4513;
+    color: #ffd700;
+    border: none;
+    padding: 8px 24px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .post-form button:hover {
+    background: #a0522d;
+  }
+  .post-form .form-hint {
+    font-size: 10px;
+    color: #a08060;
+    margin-top: 4px;
+  }
+
+  /* === Buttons === */
+  .btn-back {
+    display: inline-block;
+    background: #d2b48c;
+    color: #3a2a1a;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid #8b4513;
+    font-family: inherit;
+    text-decoration: none;
+    margin-bottom: 8px;
+  }
+  .btn-back:hover {
+    background: #c4a56e;
+  }
+  .btn-new-thread {
+    display: inline-block;
+    background: #8b4513;
+    color: #ffd700;
+    padding: 8px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    font-family: inherit;
+    float: right;
+  }
+  .btn-new-thread:hover {
+    background: #a0522d;
+  }
+
+  /* === Footer === */
+  .bbs-footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 10px;
+    color: #a08060;
+    margin-top: 16px;
+    border-top: 1px solid #d2b48c;
+  }
+  .bbs-footer .lantern-icons {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  /* === Utility === */
+  .hidden { display: none !important; }
+  .clearfix::after { content: ""; display: table; clear: both; }
+
+  /* New Thread Form */
+  .new-thread-form {
+    background: #f5ecd7;
+    border: 2px solid #8b4513;
+    padding: 14px;
+    margin: 8px 0;
+  }
+  .new-thread-form input,
+  .new-thread-form textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #8b4513;
+    background: #fffef7;
+    font-family: inherit;
+    font-size: 13px;
+    color: #3a2a1a;
+    margin-bottom: 8px;
+  }
+  .new-thread-form textarea { height: 80px; resize: vertical; }
+  .new-thread-form button {
+    background: #8b4513;
+    color: #ffd700;
+    border: none;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* === Lantern-themed emoji sprinkles === */
+  .post-body img.inline-emoji {
+    height: 1.2em;
+    vertical-align: middle;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .board-row, .thread-row { padding: 8px 10px; gap: 6px; }
+    .post { padding: 10px; font-size: 12px; }
+    .bbs-header h1 { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="bbs-header">
+  <h1>
+    <span class="lantern-icon">🏮</span>
+    ランタンBBS
+    <span class="lantern-icon">🏮</span>
+  </h1>
+  <p class="subtitle">〜 灯かりの集い 〜　since 2002 ▷ ランタン愛好家のための交流掲示板</p>
+</header>
+
+<!-- ===== NAV ===== -->
+<nav class="nav-bar" id="navBar">
+  <span class="breadcrumb" id="breadcrumb">📋 板一覧</span>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<div class="main-container" id="mainContent">
+  <!-- Dynamic content rendered here -->
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bbs-footer">
+  <div class="lantern-icons">🏮 🪔 🔥 🕯️ 💡 🏮</div>
+  <p>Lantern BBS v1.0 β — 灯かりを愛するすべての人へ</p>
+  <p>掲示板システム © 2002-2026 LanternBBS Project</p>
+</footer>
+
+<script>
+// ==================== DATA STORE ====================
+const BOARDS = [
+  {
+    id: 'general',
+    icon: '🏮',
+    name: 'ランタン総合板',
+    desc: 'ランタン全般の話題。初心者〜上級者まで大歓迎！まずはここで挨拶を。',
+    threads: [
+      { id: 't1', title: '【自己紹介】ランタン歴と愛用ランタン', posts: 342, date: '2026-07-13 22:45', hot: true },
+      { id: 't2', title: '【雑談】今夜は何灯してる？ Part.58', posts: 987, date: '2026-07-13 22:30', hot: true },
+      { id: 't3', title: '【初心者】初めてのランタン購入相談スレ 48灯目', posts: 231, date: '2026-07-13 21:15', hot: false },
+      { id: 't4', title: '【画像】自慢のランタンコレクションを見せて！', posts: 567, date: '2026-07-13 20:00', hot: true },
+      { id: 't5', title: '【メンテ】ランタンのお手入れ・修理テクニック', posts: 189, date: '2026-07-13 18:30', hot: false },
+    ]
+  },
+  {
+    id: 'rare',
+    icon: '💎',
+    name: 'レアランタン発掘板',
+    desc: '入手困難な激レアランタンの情報交換。ヴィンテージ・限定品・幻の一品はここで。',
+    threads: [
+      { id: 't11', title: '【情報求む】FEUERHAND 戦前モデルの行方', posts: 156, date: '2026-07-13 21:50', hot: true },
+      { id: 't12', title: '【報告】骨董市でDIETZ No.2 クリスタル発見！', posts: 89, date: '2026-07-13 19:20', hot: true },
+      { id: 't13', title: '【鑑定依頼】祖父の遺品から出てきた謎のランタン', posts: 203, date: '2026-07-12 23:10', hot: true },
+      { id: 't14', title: '【限定】Petromax 828 特注ブラスモデル情報', posts: 45, date: '2026-07-11 15:00', hot: false },
+      { id: 't15', title: '【幻】VESTA No.360 青炎ランタンの目撃情報スレ', posts: 312, date: '2026-07-10 22:30', hot: true },
+    ]
+  },
+  {
+    id: 'gas',
+    icon: '🔥',
+    name: 'ガスランタン専門板',
+    desc: 'Coleman、Petromax、Optimusなどガス・ガソリンランタンのマニアックな話題。',
+    threads: [
+      { id: 't21', title: 'Coleman 200A 製造年代別スレッド 13缶目', posts: 445, date: '2026-07-13 20:30', hot: false },
+      { id: 't22', title: '【比較】Petromax vs Optimus 輝度対決', posts: 178, date: '2026-07-12 18:00', hot: false },
+      { id: 't23', title: '【悲報】Coleman 北米モデル 日本未発売情報まとめ', posts: 267, date: '2026-07-11 21:00', hot: true },
+    ]
+  },
+  {
+    id: 'oil',
+    icon: '🪔',
+    name: 'オイルランタン専門板',
+    desc: 'Dietz、Feuerhand、VESTAなどのオイルランタン愛好家集まれ！芯の話から炎色まで。',
+    threads: [
+      { id: 't31', title: '【芯】おすすめの替え芯メーカー教えて 14本目', posts: 198, date: '2026-07-13 19:00', hot: false },
+      { id: 't32', title: '【DIY】100均材料で作る即席オイルランタン', posts: 423, date: '2026-07-12 22:00', hot: true },
+      { id: 't33', title: '【比較】パラフィンオイル vs 白灯油 燃焼時間対決', posts: 156, date: '2026-07-10 20:00', hot: false },
+    ]
+  },
+  {
+    id: 'led',
+    icon: '💡',
+    name: 'LED・モダンランタン板',
+    desc: 'LEDランタン、キャンドルモード、ソーラー充電式etc. 近代ランタンの情報交換。',
+    threads: [
+      { id: 't41', title: '【2026】最新LEDランタン 明るさランキング', posts: 89, date: '2026-07-13 17:00', hot: false },
+      { id: 't42', title: '【悲報】Goal Zero Lighthouse 新型が改悪？', posts: 234, date: '2026-07-11 12:00', hot: true },
+    ]
+  },
+  {
+    id: 'market',
+    icon: '💰',
+    name: '売買・交換板',
+    desc: 'ランタンの個人売買・交換・譲渡の相談。※取引は自己責任でお願いします。',
+    threads: [
+      { id: 't51', title: '【譲ります】Coleman 220E 1965年製 美品', posts: 34, date: '2026-07-13 14:00', hot: false },
+      { id: 't52', title: '【求む】Dietz Little Wizard ブルーグリーン', posts: 67, date: '2026-07-12 16:00', hot: false },
+    ]
+  }
+];
+
+// Thread posts store
+const POSTS = {};
+function initPosts() {
+  BOARDS.forEach(board => {
+    board.threads.forEach(thread => {
+      POSTS[thread.id] = generateMockPosts(thread);
+    });
+  });
+}
+
+function generateMockPosts(thread) {
+  const names = ['灯かり太郎', 'ランタン仙人', '炎の魔術師', '🪔ホヤホヤ', '芯切り侍', 
+                  'マントルマスター', '灯油たん', 'ビンテージハンター', '夜光蝶', 'ケロシン卿',
+                  '山の灯','ガス圧鬼','芯バサミ','ホタル族','炎上注意'];
+  const count = Math.min(thread.posts, 25); // Show first ~25 posts or fewer
+  const posts = [];
+  for (let i = 1; i <= count; i++) {
+    const poster = names[Math.floor(Math.random() * names.length)];
+    const d = new Date(2026, 6, 13, 22 - Math.floor(i / 3), Math.floor(Math.random() * 60));
+    
+    let body;
+    if (i === 1) {
+      body = getThreadFirstPost(thread);
+    } else {
+      body = getRandomReply(thread, i);
+    }
+    
+    posts.push({
+      num: i,
+      name: i === 1 ? '🌟 スレ主' : poster,
+      date: formatDate(d),
+      id: 'ID:' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+      body: body
+    });
+  }
+  return posts;
+}
+
+function getThreadFirstPost(thread) {
+  const title = thread.title.replace(/^【[^】]*】/, '').trim();
+  const firstPosts = {
+    't1': `ランタン歴15年の灯かり太郎です。\n\nメインは Coleman 200A (1968) と Dietz No.2 D-Lite です。\n最近 Feuerhand 276 のベビーサイズを手に入れて可愛がってます。\n\nみなさんの愛用ランタンとランタン歴を教えてください！\n\nよろしくお願いします 🔥`,
+    't2': `前スレが1000超えたので立てました。\n\n今夜は Coleman 639 に火を入れてます。\n外は雨だけど、ベランダでランタンの灯りを見ながら一杯🍺\n\n>>980 の芯替えの話、自分もFeuerhandは3mm平芯にしてます。\nあれが一番安定する気がする。`,
+    't3': `初めてランタンを買おうと思ってます。\n\n用途はキャンプと、あとはベランダでのんびり灯りを楽しみたい感じです。\n\n・予算は〜1万円\n・メンテナンスが簡単なものがいい\n・雰囲気重視\n\nオススメあれば教えてください！`,
+    't11': `戦前のFEUERHAND（フォイヤーハンド）を探しています。\n\n具体的には1930年代の No.275 で、\nホヤに「FEUERHAND」のエンボスが入ってるタイプです。\n\nヤフオクやメルカリは毎日チェックしてますが、\nここ数年まったく出てきません…\n\nどなたか情報お持ちではないですか？\n海外オークションの探し方でも助かります。`,
+    't12': `やりました！！！！\n\n先週末の蚤の市で DIETZ No.2 CRYSTAL を発見！\nしかもほぼデッドストック状態でホヤも割れなし。\n\n値段は…なんと3000円。\n売ってたおばあちゃんは「古いランタンだけどいる？」って感じで。\n\n画像うpします！>>5あたりで。\n\n本当に夢みたいです 🪔✨`,
+    't13': `祖父が生前集めていたランタンが大量に出てきたんですが、\nその中にまったく正体不明のランタンがあります。\n\n特徴:\n・真鍮製でかなり小さい（高さ15cmくらい）\n・ホヤが球体型\n・底面に「BS&Co. 1898」の刻印\n\nネットで検索しても全然ヒットしません…\n詳しい方、鑑定お願いできますか？`,
+    't21': `Coleman 200A の製造年代別スレです。\n\n自分の持ってるのは1966年12月製。\nバルブの形状が角型から丸型に変わった過渡期のモデルです。\n\nみなさんの200Aの製造年月と特徴を教えてください！\nレッドとグリーンどっち？も気になります。`,
+    't31': `みなさんオイルランタンの替え芯、何使ってますか？\n\n自分はずっと Feuerhand 純正の5mm平芯を使ってましたが、\n最近100均の6mm丸芯を平たく切って使う技を覚えてしまって…\n\nこれが意外と悪くない。というか燃え方きれい。\n\nただメーカー非推奨なのが心配。みなさんの芯事情教えて！`,
+    't32': `タイトルの通り、100均材料だけでオイルランタンを作ってみました。\n\n材料:\n・ガラス瓶（ジャムの空き瓶）\n・アルミ板（バーベキュー用）\n・麻ひも（芯用）\n・サラダ油\n\n所要時間15分。\n灯りもなかなかいい雰囲気で、非常用にもなりそう。\n\n>>3以降で作り方うpします！`,
+    't41': `2026年上半期に出たLEDランタンを勝手にランキング。\n\n【明るさ部門】\n1位: Nitecore LR60 800lm\n2位: Goal Zero Lighthouse Micro Max 600lm\n3位: Black Diamond Moji Lantern 500lm\n\n【雰囲気部門】\n1位: Barebones Forest Lantern\n2位: Coleman ワカサギランタンLED\n3位: Snow Peak たき火グリルランタン\n\n異論・追加情報募集！`,
+    'default': `${title}についての情報交換スレッドです。\n\n皆さんの経験や知識を共有しましょう。\nマナーを守って楽しく情報交換！`
+  };
+  return firstPosts[thread.id] || firstPosts['default'];
+}
+
+function getRandomReply(thread, num) {
+  const replies = [
+    `>>${num-1}\n同意。自分も同じのにしてます。やっぱり純正が一番安定する。`,
+    `参考になります！\n今度試してみます 🔥`,
+    `写真うpしました\nMEDIA:lantern_${thread.id}_${num}.jpg`,
+    `それ知ってる！\n確か20年前のカタログにも載ってたはず。\n探してみます。`,
+    `>>${num-2}\nそれマジですか！？\n詳細kwsk`,
+    `自分のところにも同じようなのが来たことあります。\n結局、芯の太さが合ってなかっただけでした。`,
+    `ヤフオクで似たようなの見かけましたよ。\nたしか 8,500円で即決でした。`,
+    `横から失礼します。\nそれって○○の偽物って噂ありませんでしたっけ？\n違ったらすみません。`,
+    `わかりますw\n自分も同じ失敗しました。あれメーカーも想定外だったんでしょうね。`,
+    `古いカタログをスキャンしたので上げますね。\nMEDIA:catalog_${thread.id}.pdf`,
+    `>>${num-3}\n補足させてください。\nそのモデル、実は北米輸出用と国内向けで\n仕様が微妙に違うんですよ。`,
+    `購入しました！\n到着楽しみです。レポは後日。`,
+    `自分は逆にそっちの方が好みです。\n炎の色が温かみあっていいんですよね〜`,
+    `それな！\nもうあの頃の品質は出せないんだろうな…`,
+    `質問です。\n初心者でも扱いやすいですか？\nメンテ頻度とか教えてほしいです。`,
+    `近所のリサイクルショップでたまに出ますね。\nでも最近は値段が上がってて…以前は500円だったのに。`,
+    `いいですね！\n自分もキャンプで使ってます。\n風に強いのが最高🔥`,
+    `注意喚起ありがとうございます。\n偽物注意ですね。見分け方のポイントをまとめてほしいです。`,
+    `コレクションがまた増えました🪔\nもう置き場所が…でも買っちゃう`,
+    `エタノールとホワイトガソリン、\n実際どっちがコスパいいんですか？`
+  ];
+  return replies[Math.floor(Math.random() * replies.length)];
+}
+
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const h = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `${y}/${m}/${day} ${h}:${min}`;
+}
+
+// ==================== RENDER ====================
+let currentView = 'boards'; // 'boards' | 'threads' | 'thread'
+let currentBoard = null;
+let currentThread = null;
+
+function render() {
+  const el = document.getElementById('mainContent');
+  const breadcrumb = document.getElementById('breadcrumb');
+  
+  if (currentView === 'boards') {
+    breadcrumb.innerHTML = '📋 板一覧';
+    el.innerHTML = renderBoardList();
+  } else if (currentView === 'threads') {
+    breadcrumb.innerHTML = `📋 <a href="#" onclick="goBoards();return false;">板一覧</a> <span class="sep">＞</span> ${currentBoard.icon} ${currentBoard.name}`;
+    el.innerHTML = renderThreadList();
+  } else if (currentView === 'thread') {
+    const board = currentBoard;
+    const thread = currentThread;
+    breadcrumb.innerHTML = `📋 <a href="#" onclick="goBoards();return false;">板一覧</a> <span class="sep">＞</span> <a href="#" onclick="goThreads('${board.id}');return false;">${board.icon} ${board.name}</a> <span class="sep">＞</span> ${thread.title.substring(0, 30)}...`;
+    el.innerHTML = renderThreadView();
+  }
+}
+
+function renderBoardList() {
+  const now = new Date();
+  const timeStr = formatDate(now);
+  
+  let html = `
+    <div class="status-bar">
+      📅 ${timeStr} 現在 — 全 ${BOARDS.length} 板稼働中 — 総スレッド数: ${BOARDS.reduce((sum, b) => sum + b.threads.length, 0)} — 
+      <span style="color:#cc3300">🔥 現在の閲覧者: ${Math.floor(Math.random() * 200 + 50)}人</span>
+    </div>
+    <div class="board-list">
+  `;
+  
+  BOARDS.forEach(board => {
+    const threadCount = board.threads.length;
+    const totalPosts = board.threads.reduce((sum, t) => sum + t.posts, 0);
+    html += `
+      <div class="board-row" onclick="goThreads('${board.id}')">
+        <div class="board-icon">${board.icon}</div>
+        <div class="board-info">
+          <div class="board-name">${board.name}</div>
+          <div class="board-desc">${board.desc}</div>
+        </div>
+        <div class="board-stats">
+          📝 ${threadCount}スレ<br>
+          💬 ${totalPosts}レス
+        </div>
+      </div>
+    `;
+  });
+  
+  html += `</div>`;
+  return html;
+}
+
+function renderThreadList() {
+  const board = currentBoard;
+  
+  let html = `
+    <div class="clearfix">
+      <button class="btn-back" onclick="goBoards()">← 板一覧に戻る</button>
+      <button class="btn-new-thread" onclick="showNewThreadForm()">+ 新規スレッド作成</button>
+    </div>
+    <div class="new-thread-form hidden" id="newThreadForm">
+      <h3 style="color:#654321;margin-bottom:8px;font-size:14px;">📝 新規スレッド作成</h3>
+      <input type="text" id="newThreadTitle" placeholder="スレッドタイトル" maxlength="80">
+      <textarea id="newThreadBody" placeholder="本文（スレッドの1レス目になります）"></textarea>
+      <input type="text" id="newThreadName" placeholder="名前（省略可: 名無しの灯かり好き）" value="">
+      <div style="display:flex;gap:8px;">
+        <button onclick="createThread()">スレッドを立てる 🔥</button>
+        <button style="background:#888;" onclick="hideNewThreadForm()">キャンセル</button>
+      </div>
+    </div>
+    <div class="thread-list-header">
+      ${board.icon} ${board.name} — 全 ${board.threads.length} スレッド
+    </div>
+  `;
+  
+  if (board.threads.length === 0) {
+    html += `<div style="background:#faf0dc;padding:20px;text-align:center;color:#a08060;">まだスレッドがありません。最初のスレッドを立てましょう！</div>`;
+  } else {
+    html += `<div class="thread-list">`;
+    board.threads.forEach((thread, idx) => {
+      const hotMark = thread.hot ? ' 🔥' : '';
+      html += `
+        <div class="thread-row" onclick="goThread('${board.id}', '${thread.id}')">
+          <div class="thread-num">${idx + 1}</div>
+          <div class="thread-title${thread.hot ? ' thread-hot' : ''}">${thread.title}${hotMark}</div>
+          <div class="thread-meta">
+            💬 ${thread.posts}<br>
+            🕐 ${thread.date}
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+  
+  return html;
+}
+
+function renderThreadView() {
+  const board = currentBoard;
+  const thread = currentThread;
+  const posts = POSTS[thread.id] || [];
+  
+  let html = `
+    <button class="btn-back" onclick="goThreads('${board.id}')">← スレッド一覧に戻る</button>
+    <div class="thread-header">
+      ${thread.title}
+      <div class="thread-id">${board.name} — ${thread.posts}レス</div>
+    </div>
+    <div class="posts-container">
+  `;
+  
+  posts.forEach(post => {
+    html += `
+      <div class="post" id="post${post.num}">
+        <div class="post-header">
+          <span class="post-num">${post.num}</span>
+          <span class="post-name">${post.name}</span>
+          <span class="post-date">${post.date}</span>
+          <span class="post-id">${post.id}</span>
+        </div>
+        <div class="post-body">${formatPostBody(post.body)}</div>
+      </div>
+    `;
+  });
+  
+  html += `</div>`;
+  
+  // Post reply form
+  html += `
+    <div class="post-form">
+      <h3 style="color:#654321;margin-bottom:8px;font-size:14px;">✏️ 返信を書き込む</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label>名前</label>
+          <input type="text" id="replyName" placeholder="名無しの灯かり好き" value="">
+        </div>
+      </div>
+      <label>本文</label>
+      <textarea id="replyBody" placeholder="書き込み内容"></textarea>
+      <button onclick="submitReply()">書き込む 🔥</button>
+      <p class="form-hint">※ 誹謗中傷・荒らし行為はお控えください。楽しく情報交換！</p>
+    </div>
+  `;
+  
+  return html;
+}
+
+function formatPostBody(text) {
+  // Convert >>number to clickable links
+  text = text.replace(/>>(\d+)/g, '<a href="#" onclick="scrollToPost($1);return false;" class="quote">&gt;&gt;$1</a>');
+  // Line breaks
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+// ==================== ACTIONS ====================
+function goBoards() {
+  currentView = 'boards';
+  currentBoard = null;
+  currentThread = null;
+  render();
+}
+
+function goThreads(boardId) {
+  currentView = 'threads';
+  currentBoard = BOARDS.find(b => b.id === boardId);
+  currentThread = null;
+  render();
+}
+
+function goThread(boardId, threadId) {
+  const board = BOARDS.find(b => b.id === boardId);
+  const thread = board.threads.find(t => t.id === threadId);
+  currentView = 'thread';
+  currentBoard = board;
+  currentThread = thread;
+  render();
+}
+
+function scrollToPost(num) {
+  const el = document.getElementById('post' + num);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('post-highlight');
+    setTimeout(() => el.classList.remove('post-highlight'), 2000);
+  }
+}
+
+function showNewThreadForm() {
+  document.getElementById('newThreadForm').classList.remove('hidden');
+}
+
+function hideNewThreadForm() {
+  document.getElementById('newThreadForm').classList.add('hidden');
+  document.getElementById('newThreadTitle').value = '';
+  document.getElementById('newThreadBody').value = '';
+  document.getElementById('newThreadName').value = '';
+}
+
+function createThread() {
+  const title = document.getElementById('newThreadTitle').value.trim();
+  const body = document.getElementById('newThreadBody').value.trim();
+  const name = document.getElementById('newThreadName').value.trim() || '名無しの灯かり好き';
+  
+  if (!title) { alert('タイトルを入力してください'); return; }
+  if (!body) { alert('本文を入力してください'); return; }
+  
+  const newId = 't' + Date.now();
+  const newThread = {
+    id: newId,
+    title: title,
+    posts: 1,
+    date: formatDate(new Date()),
+    hot: true
+  };
+  
+  currentBoard.threads.unshift(newThread);
+  
+  const firstPost = {
+    num: 1,
+    name: '🌟 ' + name,
+    date: formatDate(new Date()),
+    id: 'ID:' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+    body: body
+  };
+  POSTS[newId] = [firstPost];
+  
+  hideNewThreadForm();
+  goThread(currentBoard.id, newId);
+}
+
+function submitReply() {
+  const name = document.getElementById('replyName').value.trim() || '名無しの灯かり好き';
+  const body = document.getElementById('replyBody').value.trim();
+  
+  if (!body) { alert('本文を入力してください'); return; }
+  
+  const posts = POSTS[currentThread.id];
+  const newPost = {
+    num: posts.length + 1,
+    name: name,
+    date: formatDate(new Date()),
+    id: 'ID:' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+    body: body
+  };
+  posts.push(newPost);
+  currentThread.posts = posts.length;
+  
+  document.getElementById('replyBody').value = '';
+  
+  render();
+  
+  // Scroll to new post
+  setTimeout(() => {
+    const el = document.getElementById('post' + newPost.num);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('post-highlight');
+      setTimeout(() => el.classList.remove('post-highlight'), 2000);
+    }
+  }, 100);
+}
+
+// ==================== INIT ====================
+initPosts();
+render();
+</script>
+
+</body>
+</html>
